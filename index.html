@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors Pro | Enhanced Gaming Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+    <canvas id="confetti"></canvas>
+
+    <div class="game-container">
+        <header class="header">
+            <div class="logo">RPS</div>
+            <div class="title-section">
+                <h1>Rock Paper Scissors Pro</h1>
+                <p>Enhanced gaming experience with improved visuals and performance</p>
+            </div>
+        </header>
+
+        <div class="game-area">
+            <div class="score-board">
+                <div class="player-score">
+                    <div class="player-name">Player</div>
+                    <div class="score-value" id="playerScore">0</div>
+                </div>
+
+                <div class="vs-separator">VS</div>
+
+                <div class="computer-score">
+                    <div class="player-name">Computer</div>
+                    <div class="score-value" id="computerScore">0</div>
+                </div>
+            </div>
+
+            <div class="result-display" id="roundResult">
+                Make your selection...
+            </div>
+
+            <div class="choices-container" role="radiogroup" aria-label="Game choices">
+                <div class="choice" data-move="rock" tabindex="0" role="radio" aria-checked="false">
+                    <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 13l4-9 9 4 3 6-2 7H5z" />
+                    </svg>
+                    <div class="choice-name">Rock</div>
+                    <div class="choice-hotkey">R</div>
+                </div>
+
+                <div class="choice" data-move="paper" tabindex="0" role="radio" aria-checked="false">
+                    <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2h6v14H6V6h6z" />
+                    </svg>
+                    <div class="choice-name">Paper</div>
+                    <div class="choice-hotkey">P</div>
+                </div>
+
+                <div class="choice" data-move="scissors" tabindex="0" role="radio" aria-checked="false">
+                    <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7l9 9M21 7l-9 9" />
+                        <circle cx="6" cy="6" r="2" />
+                        <circle cx="18" cy="6" r="2" />
+                    </svg>
+                    <div class="choice-name">Scissors</div>
+                    <div class="choice-hotkey">S</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="playBtn">
+                        <i class="fas fa-play"></i>
+                        Play Round
+                    </button>
+                    <button class="btn btn-secondary" id="undoBtn">
+                        <i class="fas fa-undo"></i>
+                        Undo (Z)
+                    </button>
+                    <button class="btn btn-secondary" id="hintBtn">
+                        <i class="fas fa-lightbulb"></i>
+                        Hint (H)
+                    </button>
+                </div>
+
+                <div class="game-settings">
+                    <label for="bestOf" class="player-name">Best of:</label>
+                    <select id="bestOf" class="select">
+                        <option value="1">1</option>
+                        <option value="3" selected>3</option>
+                        <option value="5">5</option>
+                        <option value="7">7</option>
+                        <option value="9">9</option>
+                    </select>
+
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i>
+                        Reset Game
+                    </button>
+                </div>
+            </div>
+
+            <div class="history-container">
+                <div class="history-title">
+                    <i class="fas fa-history"></i>
+                    Game History
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">
+                        <span>Game started</span>
+                        <span class="history-time" id="currentTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Statistics
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item win-stat">
+                        <div class="stat-value" id="statWins">0</div>
+                        <div class="stat-label">Wins</div>
+                    </div>
+                    <div class="stat-item loss-stat">
+                        <div class="stat-value" id="statLosses">0</div>
+                        <div class="stat-label">Losses</div>
+                    </div>
+                    <div class="stat-item draw-stat">
+                        <div class="stat-value" id="statDraws">0</div>
+                        <div class="stat-label">Draws</div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Win Rate</span>
+                        <span id="winRate">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="winRateBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Games Played</span>
+                        <span id="totalGames">0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="gamesPlayedBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-cogs"></i>
+                    Settings
+                </div>
+
+                <div class="settings-option">
+                    <span>Sound Effects</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <span>Confetti Effects</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="confettiToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <span>Haptic Feedback</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="vibrateToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <span>AI Difficulty</span>
+                    <select id="difficulty" class="select">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="adaptive">Adaptive</option>
+                    </select>
+                </div>
+
+                <div class="theme-selector">
+                    <div class="theme-option theme-dark active" data-theme="dark">
+                        <div class="theme-preview"></div>
+                        Dark
+                    </div>
+                    <div class="theme-option theme-light" data-theme="light">
+                        <div class="theme-preview"></div>
+                        Light
+                    </div>
+                    <div class="theme-option theme-professional" data-theme="professional">
+                        <div class="theme-preview"></div>
+                        Professional
+                    </div>
+                    <div class="theme-option theme-neon" data-theme="neon">
+                        <div class="theme-preview"></div>
+                        Neon
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-robot"></i>
+                    AI Analysis
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Rock Preference</span>
+                        <span id="rockPercent">33%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="rockPreference" style="width: 33%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Paper Preference</span>
+                        <span id="paperPercent">33%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="paperPreference" style="width: 33%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Scissors Preference</span>
+                        <span id="scissorsPercent">34%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="scissorsPreference" style="width: 34%"></div>
+                    </div>
+                </div>
+
+                <div id="aiAnalysis" class="progress-label"
+                    style="margin-top: 16px; font-style: italic; border: none; padding: 0;">
+                    AI is analyzing your play pattern...
+                </div>
+            </div>
+        </aside>
+
+        <footer class="footer">
+            <div class="keyboard-shortcuts">
+                <div class="shortcut">
+                    <span class="key">R</span>
+                    <span>Rock</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">P</span>
+                    <span>Paper</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">S</span>
+                    <span>Scissors</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">Z</span>
+                    <span>Undo</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">H</span>
+                    <span>Hint</span>
+                </div>
+            </div>
+            <div>
+                Rock Paper Scissors Pro © 2023 | Enhanced Version
+            </div>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
